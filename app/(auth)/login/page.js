@@ -80,7 +80,6 @@ export default function LoginPage() {
           First time here? <Link href="/signup" className="link">Create your account</Link>
         </span>
       </div>
-      <p className="auth-note">This is an invite-only workspace. Only team members on the allowed list can sign up.</p>
     </>
   );
 }

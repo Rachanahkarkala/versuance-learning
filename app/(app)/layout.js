@@ -6,14 +6,14 @@ export default async function AppLayout({ children }) {
   await requireUser();
   const profile = await getProfile();
 
-  // Logged in but no profile: the person is not on the allowed list (or the setup SQL was not run).
+  // Logged in but no profile (the setup SQL was not run, or the account was created before it).
   if (!profile) {
     return (
       <div className="container narrow" style={{ paddingTop: 80 }}>
         <div className="card center">
           <h1>Your account is not set up yet</h1>
           <p className="muted">
-            You are signed in, but your email is not on the team list. Ask Snehith to add it, then log in again.
+            You are signed in, but your profile was not created. Please tell Snehith.
           </p>
           <form action={signOut}>
             <button className="btn btn-primary">Log out</button>

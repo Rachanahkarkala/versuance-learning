@@ -36,9 +36,7 @@ export default function SignupPage() {
 
     if (err) {
       const msg = err.message.toLowerCase();
-      if (msg.includes('database error') || msg.includes('allowed list')) {
-        setError('This email is not on the team list yet. Ask Snehith to add you, then try again.');
-      } else if (msg.includes('already registered')) {
+      if (msg.includes('already registered')) {
         setError('An account with this email already exists. Try logging in instead.');
       } else if (msg.includes('rate limit')) {
         setError('Too many attempts. Please wait a few minutes and try again.');
@@ -59,7 +57,7 @@ export default function SignupPage() {
   return (
     <>
       <h2 className="auth-title">Create your account</h2>
-      <p className="auth-sub">Use the same email address Snehith added for you.</p>
+      <p className="auth-sub">Sign up with your email address. It takes a minute.</p>
 
       <form onSubmit={onSubmit} className="stack">
         <label className="field">

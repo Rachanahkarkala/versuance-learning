@@ -113,8 +113,9 @@ as $$
   select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin');
 $$;
 
--- Runs whenever someone signs up. If their email is NOT on the allowed list the
--- sign-up is rejected (the error rolls back the new user). Otherwise a profile is created.
+-- Runs whenever someone signs up. Anyone can sign up and becomes a 'learner'.
+-- If their email is on the allowed_emails list, they get the role listed there
+-- (this is how admins are made). A profile is always created.
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
@@ -125,9 +126,7 @@ declare
   allowed_role text;
 begin
   select role into allowed_role from public.allowed_emails where email = lower(new.email);
-  if allowed_role is null then
-    raise exception 'Email is not on the allowed list';
-  end if;
+  allowed_role := coalesce(allowed_role, 'learner');
 
   insert into public.profiles (id, email, full_name, role)
   values (

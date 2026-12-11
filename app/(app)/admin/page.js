@@ -39,8 +39,8 @@ export default async function AdminPage({ searchParams }) {
     stats.set(p.user_id, s);
   }
 
-  // Team = everyone on the allowed list, plus anyone with a profile who somehow is not on it.
-  const team = (allowed || []).map((a) => ({ email: a.email, role: a.role, profile: profileByEmail.get(a.email) || null }));
+  // Team = everyone on the invite list (used to pre-assign roles), plus everyone else who has signed up.
+  const team = (allowed || []).map((a) => ({ email: a.email, role: a.role, listed: true, profile: profileByEmail.get(a.email) || null }));
   for (const p of profiles || []) {
     if (!team.find((t) => t.email === p.email)) team.push({ email: p.email, role: p.role, profile: p });
   }
@@ -172,7 +172,7 @@ export default async function AdminPage({ searchParams }) {
                           <button className="btn btn-ghost btn-sm">{t.role === 'admin' ? 'Make learner' : 'Make admin'}</button>
                         </form>
                       )}
-                      {!isMe && (
+                      {!isMe && t.listed && (
                         <form action={removeAllowedEmail}>
                           <input type="hidden" name="email" value={t.email} />
                           <ConfirmButton message={`Remove ${t.email} from the allowed list?`}>Remove</ConfirmButton>

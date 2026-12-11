@@ -1,6 +1,6 @@
 # Versuance Learning Hub
 
-A learning platform where the team logs in, takes courses (lessons, notes, video, quizzes), tracks progress and asks an AI tutor. This is the **internal launch** version (invite-only, no payments). The database is already shaped so public sign-up and Razorpay payments (DS-34) can be added later without a rebuild.
+A learning platform where the team logs in, takes courses (lessons, notes, video, quizzes), tracks progress and asks an AI tutor. This is the **internal launch** version (anyone can sign up as a learner; admins are set from a short list; no payments). The database is already shaped so public sign-up and Razorpay payments (DS-34) can be added later without a rebuild.
 
 ## What is inside
 
@@ -65,7 +65,7 @@ In **Authentication**:
   *This is the fix for "login works on my laptop but not live".*
 - **Email confirmation and sending.** The built-in Supabase email sender is heavily rate-limited and, on the free plan, may only deliver to members of your Supabase organisation. For a smooth launch choose one:
   - **Recommended:** set up **custom SMTP** (Authentication → SMTP Settings, for example Google Workspace SMTP or a service like Resend) and keep **Confirm email ON**. This also makes "Forgot password" work reliably.
-  - **Quick start for a 4-person internal test only:** turn **Confirm email OFF**. This is acceptable only because you add people to the allowed list one at a time and they sign up right away. Switch it back on (with SMTP) before adding anyone else or opening the platform to trainees.
+  - **Quick start for a 4-person internal test only:** turn **Confirm email OFF**. Because anyone can now sign up, **switch Confirm email back on (with your own SMTP) before sharing the link widely**. Otherwise someone could sign up with an email address that is not theirs.
 
 ### 4. Set up the AI tutor (optional: the rest of the site works without it)
 
@@ -148,7 +148,7 @@ Videos: the seeded lessons have **no video link** yet (links must be checked by 
 
 - [ ] Log in on a phone **and** a laptop (Neha, Snehith, Rajeshwari, and you).
 - [ ] Journey: open a course → read a lesson → watch the video → quiz → ask the AI a question → see progress saved after refresh.
-- [ ] Failures: wrong password · an email not on the allowed list cannot sign up · AI offline (remove the key temporarily: you should see a friendly message).
+- [ ] Failures: wrong password · a new email can sign up and lands as a Learner, not an Admin · AI offline (remove the key temporarily: you should see a friendly message).
 - [ ] A normal user opening `/admin` is sent back to the home page and cannot see anyone else's progress.
 - [ ] As admin: add a new lesson and quiz question, publish, and see it as a learner.
 - [ ] Collect everyone's "what was confusing / what content is wrong or missing" in one list for Snehith.
