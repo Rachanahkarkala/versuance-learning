@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Brand from '@/components/Brand';
 import NavLinks from '@/components/NavLinks';
+import SubmitButton from '@/components/SubmitButton';
 import { signOut } from '@/lib/actions/session';
 
 export default function Header({ profile }) {
@@ -19,7 +20,7 @@ export default function Header({ profile }) {
             {profile.role === 'admin' && <span className="chip chip-admin">Admin</span>}
           </Link>
           <form action={signOut}>
-            <button className="btn btn-ghost btn-sm">Log out</button>
+            <SubmitButton className="btn btn-ghost btn-sm" pendingText="Logging out…">Log out</SubmitButton>
           </form>
         </div>
       </div>

@@ -13,7 +13,7 @@ A learning platform where the team logs in, takes courses (lessons, notes, video
 | AI tutor | Server route that calls **Groq (free tier)** or **Claude (paid)**, chosen with one setting (`TUTOR_PROVIDER`). Two modes: ask questions, or "Quiz me" (the tutor asks 4 questions one by one). Sends only the lesson sections relevant to the question. Daily limit per person, atomic in the database. Refunds the question if the AI errors. |
 | Admin screen | Create/edit/publish courses, add/edit/reorder lessons, edit quiz questions, manage the team list and roles, see each person's progress. |
 | Security | Row-level security in the database (learners see only their own progress; only admins can write content) **plus** admin checks in every server action. |
-| Courses included | **Digital Marketing Foundations** (6 lessons, 24 questions) and **Web & AI Foundations for Tech Teams** (5 lessons, 20 questions). |
+| Courses included | **SAP S/4HANA Basics**, **SAP ABAP** and **SAP FS-CD Collections and Disbursements** (8 lessons and 32 quiz questions each), plus **Digital Marketing Foundations** (6 lessons) and **Web & AI Foundations for Tech Teams** (5 lessons). |
 
 **Stack:** Next.js 15 (App Router, JavaScript) · Supabase (Auth + Postgres) · AI tutor via Groq free tier or Claude API (server-side) · plain CSS (pastel design system in `app/globals.css`) · hosted on Vercel · DNS on Cloudflare.
 
@@ -25,7 +25,7 @@ app/
   auth/callback/ email-link handler
 components/      Quiz, TutorChat, Header, CourseCard, ...
 lib/             supabase clients, auth helpers, server actions (learn, admin), utils
-supabase/        schema.sql + seed files for the two courses
+supabase/        schema.sql, open_signup.sql + one seed file per course
 middleware.js    keeps sessions fresh and sends logged-out visitors to /login
 ```
 
@@ -47,7 +47,7 @@ You need Node.js 18.18 or newer.
 
 1. Sign in at supabase.com and create a project. Choose a region near your users (for India, **Mumbai / ap-south-1**). Save the database password somewhere safe (a password manager, not chat or Jira).
 2. Open **SQL Editor → New query**, paste the contents of `supabase/schema.sql`, click **Run**.
-3. Run `supabase/seed_digital_marketing.sql`, then `supabase/seed_tech_foundations.sql` the same way.
+3. Run the course files the same way, one at a time: `seed_sap_s4hana_basics.sql`, `seed_sap_abap.sql`, `seed_sap_fscd.sql`, and optionally `seed_digital_marketing.sql` and `seed_tech_foundations.sql`. Each is safe to run again (existing courses are not duplicated or overwritten).
 4. **Allow your admin first.** In the SQL Editor run (use Snehith's real email, lowercase):
 
    ```sql

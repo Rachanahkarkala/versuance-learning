@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { readUser } from '@/lib/identity';
 import { createClient } from '@/lib/supabase/server';
 import { ANTHROPIC_MODEL, GROQ_MODEL, TUTOR_DAILY_LIMIT, TUTOR_PROVIDER } from '@/lib/config';
 import { generateReply } from '@/lib/llm';
@@ -47,9 +48,7 @@ You are running a short conversational quiz on this lesson.
 
 export async function POST(request) {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await readUser(supabase);
   if (!user) {
     return NextResponse.json({ error: 'Your session expired. Please log in again.' }, { status: 401 });
   }

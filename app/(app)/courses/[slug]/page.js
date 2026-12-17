@@ -13,26 +13,25 @@ export async function generateMetadata({ params }) {
 
 export default async function CoursePage({ params }) {
   const { slug } = await params;
-  const profile = await getProfile();
   const supabase = await createClient();
 
-  const { data: course } = await supabase.from('courses').select('*').eq('slug', slug).maybeSingle();
+  const [profile, { data: course }] = await Promise.all([
+    getProfile(),
+    supabase.from('courses').select('*').eq('slug', slug).maybeSingle(),
+  ]);
   if (!course) notFound();
 
-  const { data: lessons } = await supabase
-    .from('lessons')
-    .select('id, position, module_title, title, summary, estimated_minutes')
-    .eq('course_id', course.id)
-    .order('position');
-
-  const lessonIds = (lessons || []).map((l) => l.id);
-  const { data: progress } = lessonIds.length
-    ? await supabase
-        .from('progress')
-        .select('lesson_id, completed_at, quiz_score, quiz_total')
-        .eq('user_id', profile.id)
-        .in('lesson_id', lessonIds)
-    : { data: [] };
+  const [{ data: lessons }, { data: progress }] = await Promise.all([
+    supabase
+      .from('lessons')
+      .select('id, position, module_title, title, summary, estimated_minutes')
+      .eq('course_id', course.id)
+      .order('position'),
+    supabase
+      .from('progress')
+      .select('lesson_id, completed_at, quiz_score, quiz_total')
+      .eq('user_id', profile.id),
+  ]);
 
   const progressByLesson = new Map((progress || []).map((p) => [p.lesson_id, p]));
   const done = (lessons || []).filter((l) => progressByLesson.get(l.id)?.completed_at).length;

@@ -1,3 +1,4 @@
+import SubmitButton from '@/components/SubmitButton';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
@@ -29,41 +30,42 @@ export default async function LessonPage({ params }) {
   const pos = parseInt(position, 10);
   if (!Number.isInteger(pos)) notFound();
 
-  const profile = await getProfile();
   const supabase = await createClient();
 
-  const { data: course } = await supabase
-    .from('courses')
-    .select('id, slug, title, emoji, accent, is_published')
-    .eq('slug', slug)
-    .maybeSingle();
+  // Step 1: who am I + which course (independent, so they run at the same time).
+  const [profile, { data: course }] = await Promise.all([
+    getProfile(),
+    supabase
+      .from('courses')
+      .select('id, slug, title, emoji, accent, is_published')
+      .eq('slug', slug)
+      .maybeSingle(),
+  ]);
   if (!course) notFound();
 
-  const { data: lessons } = await supabase
-    .from('lessons')
-    .select('id, position, module_title, title, estimated_minutes')
-    .eq('course_id', course.id)
-    .order('position');
-
-  const { data: lesson } = await supabase
-    .from('lessons')
-    .select('*')
-    .eq('course_id', course.id)
-    .eq('position', pos)
-    .maybeSingle();
-  if (!lesson) notFound();
-
-  const lessonIds = (lessons || []).map((l) => l.id);
-  const [{ data: questions }, { data: progress }, { data: remaining }] = await Promise.all([
-    // Note: we deliberately do NOT select correct_index/explanation here. Grading happens on the server.
-    supabase.from('quiz_questions').select('position, question, options').eq('lesson_id', lesson.id).order('position'),
+  // Step 2: everything else at the same time (one round trip instead of five).
+  // Note: we deliberately do NOT select correct_index/explanation. Grading happens on the server.
+  const [{ data: lessons }, { data: lesson }, { data: progress }, { data: remaining }] = await Promise.all([
+    supabase
+      .from('lessons')
+      .select('id, position, module_title, title, estimated_minutes')
+      .eq('course_id', course.id)
+      .order('position'),
+    supabase
+      .from('lessons')
+      .select('*, quiz_questions(position, question, options)')
+      .eq('course_id', course.id)
+      .eq('position', pos)
+      .order('position', { referencedTable: 'quiz_questions' })
+      .maybeSingle(),
     supabase
       .from('progress')
       .select('lesson_id, completed_at, quiz_score, quiz_total')
-      .eq('user_id', profile.id)
-      .in('lesson_id', lessonIds),
+      .eq('user_id', profile.id),
     supabase.rpc('tutor_remaining', { daily_limit: TUTOR_DAILY_LIMIT }),
   ]);
+  if (!lesson) notFound();
+  const questions = lesson.quiz_questions || [];
 
   const progressByLesson = new Map((progress || []).map((p) => [p.lesson_id, p]));
   const mine = progressByLesson.get(lesson.id);
@@ -168,9 +170,9 @@ export default async function LessonPage({ params }) {
           <form action={toggleComplete}>
             <input type="hidden" name="lessonId" value={lesson.id} />
             <input type="hidden" name="done" value={isComplete ? '0' : '1'} />
-            <button className={`btn ${isComplete ? 'btn-ghost' : 'btn-primary'}`}>
+            <SubmitButton className={`btn ${isComplete ? 'btn-ghost' : 'btn-primary'}`} pendingText="Saving…">
               {isComplete ? '✓ Completed · Undo' : 'Mark lesson complete'}
-            </button>
+            </SubmitButton>
           </form>
           <div className="pager">
             {prev ? (

@@ -4,7 +4,7 @@ export default function AuthLayout({ children }) {
   return (
     <div className="auth-shell">
       <aside className="auth-side">
-        <Brand href="/login" />
+        <Brand href="/login" full />
         <div className="auth-side-copy">
           <h1>Learn it. Practise it. Ask when you are stuck.</h1>
           <p>

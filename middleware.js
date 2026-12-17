@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
+import { readUser } from '@/lib/identity';
 
 // Pages anyone can open without being logged in.
 const PUBLIC_PREFIXES = ['/login', '/signup', '/forgot', '/auth'];
@@ -26,10 +27,9 @@ export async function middleware(request) {
     }
   );
 
-  // Refreshes the session if needed. Do not put code between createServerClient and getUser.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Refreshes the session if needed (no network call while the login is still valid).
+  // Do not put code between createServerClient and readUser.
+  const user = await readUser(supabase);
 
   const path = request.nextUrl.pathname;
   const isPublic = PUBLIC_PREFIXES.some((p) => path === p || path.startsWith(p + '/'));
